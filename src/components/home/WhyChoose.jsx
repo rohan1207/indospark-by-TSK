@@ -4,36 +4,36 @@ import Image from "next/image";
 
 const LEFT = [
   {
-    title: "Strong Hold",
-    text: "Reliable fastening for demanding applications.",
+    title: "20,000+ Customers",
+    text: "Products trusted on job sites by 20,000+ customers to perform consistently under real-world conditions.",
     icon: "layers",
   },
   {
-    title: "Since 1978",
-    text: "Decades of experience in construction fastening.",
+    title: "50 years of Expertise",
+    text: "Nearly 50 years of experience supporting the construction industry through every market cycle.",
     icon: "calendar",
   },
   {
-    title: "Clear Advice",
-    text: "Expert guidance for every project need.",
+    title: "100+ Team",
+    text: "Direct access to Structural Engineers, IIT graduates and PhD holders who provide perfect solutions to your problems.",
     icon: "headset",
   },
 ];
 
 const RIGHT = [
   {
-    title: "On-time Stock",
-    text: "Ready availability to keep projects moving.",
+    title: "250+ Dealer Network",
+    text: "Deep stock levels and strategic logistics to ensure your crew never faces downtime waiting.",
     icon: "bolt",
   },
   {
-    title: "Design Tools",
-    text: "Technical resources for the right product selection.",
+    title: "3 Softwares",
+    text: "Instant access to Structural Engineers & Anchor calculation softwares for both chemical and mechanical anchors to streamline your process.",
     icon: "monitor",
   },
   {
-    title: "Tested Quality",
-    text: "Quality-focused solutions for long-lasting performance.",
+    title: "1000+ Anchors Tested Daily",
+    text: "Thousands of anchors tested rigorously to fulfill our commitment to structural safety.",
     icon: "shield",
   },
 ];
@@ -187,20 +187,16 @@ export default function WhyChoose() {
             id="why-choose-heading"
             className="mt-3 text-[clamp(1.7rem,3.6vw,2.85rem)] font-bold leading-[1.15] tracking-[-0.03em] text-ink"
           >
-            Built for{" "}
+            Expert{" "}
             <span className="relative inline-block text-ink">
-              Stronger
+              Anchoring
               <span
                 className="absolute inset-x-0 -bottom-1 h-[3px] rounded-full bg-brand/80"
                 aria-hidden
               />
             </span>{" "}
-            Constructions
+            Solution
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-ink/55 sm:text-[16px]">
-            Reliable fastening solutions, backed by experience, expertise and a customer-first
-            approach.
-          </p>
         </div>
 
         {/* Mobile / tablet: image then stacked cards */}

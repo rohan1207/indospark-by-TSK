@@ -158,10 +158,10 @@ export default function Testimonials() {
             id="testimonials-heading"
             className="mt-2 max-w-md text-[clamp(1.75rem,3.2vw,2.6rem)] font-bold leading-[1.12] tracking-[-0.03em] text-ink"
           >
-            Trusted by engineers and builders
+            Trusted By Structural Engineers &amp; Builders
           </h2>
           <p className="mt-4 max-w-sm text-[16px] leading-relaxed text-ink/55">
-            Structural consultants and site teams across India rely on ICFS anchor fasteners.
+            Structural Consultants rely on ICFS Anchor Fasteners.
           </p>
 
           <div className="mt-5 flex items-center gap-2 text-[15px] text-ink/65">

@@ -42,36 +42,46 @@ export default function AboutPreview() {
       <div className="mx-auto grid w-full max-w-[1440px] items-center gap-8 px-4 sm:px-5 lg:grid-cols-12 lg:gap-10 lg:px-6 xl:gap-12 xl:px-8">
         <div className="lg:col-span-5">
           <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold tracking-wide text-ink ring-1 ring-black/8">
-            Since 1978
+            45+ years · ETA & CE
           </span>
 
           <h2
             id="about-preview-heading"
             className="mt-4 max-w-md text-[clamp(1.6rem,3vw,2.4rem)] font-bold leading-[1.12] tracking-[-0.03em] text-ink sm:mt-5"
           >
-            Anchor fasteners built for real sites
+            Anchor systems built for critical loads.
           </h2>
 
           <p className="mt-3 max-w-md text-[16px] leading-relaxed text-ink/55 sm:mt-4">
-            ICFS supplies chemical and mechanical anchors that hold when the load matters.
-            Clear specs, steady stock, and support when you need to choose the right fixing.
+            Backed by Company&apos;s 45+ years of industrial experience, ICFS supplies
+            internationally approved (ETA &amp; CE) chemical and mechanical anchors across India.
+            From anchor design software to on-site pull-out testing, we give Structural Engineers
+            and contractors complete confidence in every fixing.
           </p>
 
           <blockquote className="relative mt-5 max-w-md overflow-hidden rounded-2xl bg-white p-5 ring-1 ring-black/[0.06] sm:mt-6 sm:p-6">
             <p className="text-[16px] leading-snug text-ink/80 sm:text-[16px]">
-              Many companies talk about service. We deliver the right fastener, and let results
-              speak.
+              Every anchor we supply is backed by certified load data, technical design support,
+              and on-site testing because structural safety is our commitment.
             </p>
             <footer className="mt-4 flex items-center gap-2.5">
               <span className="h-px w-7 bg-brand/40" aria-hidden />
               <cite className="not-italic text-[13px] font-semibold uppercase tracking-[0.14em] text-ink/40">
-                ICFS promise
+                The ICFS promise
               </cite>
             </footer>
           </blockquote>
 
-          <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink/45">
-            From Kolhapur to sites across India, the same goal: the right product, on time.
+          <p className="mt-4 max-w-md text-[14px] leading-relaxed text-ink/45 sm:text-[15px]">
+            <span className="font-semibold text-ink/60">Kolhapur</span> (Manufacturing)
+            <span className="mx-2 text-ink/25" aria-hidden>
+              |
+            </span>
+            <span className="font-semibold text-ink/60">Pune</span> (Branch &amp; Technical Hub)
+            <span className="mx-2 text-ink/25" aria-hidden>
+              |
+            </span>
+            <span className="font-semibold text-ink/60">250+ Dealers</span> (Pan-India Delivery)
           </p>
 
           <Link
