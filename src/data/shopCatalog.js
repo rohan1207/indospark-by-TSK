@@ -12,6 +12,15 @@ const IMG = {
 
 const AGNI360_BASE = "/products/chemical-mortars/agni360-cm360p";
 const CM350VESF_BASE = "/products/chemical-mortars/cm350vesf";
+const CM360SH_BASE = "/products/chemical-mortars/cm360sh-seismic-hybrid";
+const CM585PE_BASE = "/products/chemical-mortars/cm585pe-pure-epoxy";
+const CAPSULE_SUPERCAP_BASE = "/products/capsules/chemical-capsule-supercap-epoxy-acrylate";
+const CAS_STUD_BASE = "/products/studs/chemical-anchor-stud-cas";
+const FOAM_750_BASE = "/products/foam/1k-assembly-foam-750ml";
+const FOAM_PRO_BASE = "/products/foam/1k-assembly-foam-pro-gun-grade";
+const FOAM_B1_BASE = "/products/foam/1k-fire-rated-foam-b1";
+const FOAM_B1_PRO_BASE = "/products/foam/1k-fire-rated-foam-b1-gun-grade-pro";
+const FOAM_CLEANER_BASE = "/products/foam/gun-and-foam-cleaner";
 
 /** Category definitions (nav, circles, shop filters) */
 export const SHOP_CATEGORIES = [
@@ -257,12 +266,298 @@ const PRODUCTS_BY_CAT = {
         "Respect gel and cure times for the site temperature before loading.",
       ],
     },
+    {
+      id: "cm360sh-seismic-hybrid",
+      slug: "icfs-cm360sh-seismic-hybrid-360ml",
+      name: "ICFS CM360SH Seismic Hybrid Injection Resin 360ML",
+      shortName: "CM360SH Seismic Hybrid 360ML",
+      sku: "ICFS-CM360SH-360",
+      tag: "Seismic Hybrid",
+      price: 1385,
+      compareAtPrice: 1890,
+      inStock: true,
+      image: `${CM360SH_BASE}/hero.jpg`,
+      gallery: [
+        { type: "image", src: `${CM360SH_BASE}/hero.jpg` },
+        { type: "video", src: `${CM360SH_BASE}/video.mp4`, poster: `${CM360SH_BASE}/hero.jpg` },
+      ],
+      shortDescription:
+        "High-performance hybrid resin for cracked and uncracked concrete with strong seismic suitability.",
+      description: [
+        "CM360SH is a new-generation hybrid anchoring resin with very low VOC and very high performance for cracked and uncracked concrete.",
+        "It is designed for structural work where seismic behavior, wet/dry/flooded hole reliability, and consistent site performance are required.",
+      ],
+      variant: "360ml cartridge",
+      material: "Hybrid resin",
+      applications: [
+        "Cracked and uncracked concrete anchoring",
+        "Seismic-rated structural fixings",
+        "Rebar and threaded stud anchoring",
+      ],
+      features: [
+        "Very low VOC formulation",
+        "High performance in seismic conditions",
+        "Suitable for wet, dry, and flooded holes",
+        "Fire-tested for demanding jobs",
+      ],
+      advantages: [
+        "Reliable for critical structural loads",
+        "Strong option where seismic performance is required",
+      ],
+      specs: [
+        { label: "Product code", value: "CM360SH" },
+        { label: "Material", value: "Hybrid resin" },
+        { label: "Variant", value: "360 ml cartridge" },
+        { label: "System", value: "Two-component chemical injection" },
+        { label: "Approvals", value: "ETA / seismic references (as provided)" },
+      ],
+      documents: [
+        { title: "Product details", type: "DOCX", href: `${CM360SH_BASE}/details.docx` },
+      ],
+    },
+    {
+      id: "cm585pe-pure-epoxy",
+      slug: "icfs-cm585pe-pure-epoxy-585ml",
+      name: "ICFS CM585PE-PRO Pure Epoxy Chemical Anchoring Resin 585ML",
+      shortName: "CM585PE Pure Epoxy 585ML",
+      sku: "ICFS-CM585PE-585",
+      tag: "Pure Epoxy",
+      price: 1890,
+      compareAtPrice: 2490,
+      inStock: true,
+      image: `${CM585PE_BASE}/hero.jpg`,
+      gallery: [
+        { type: "image", src: `${CM585PE_BASE}/hero.jpg` },
+        { type: "video", src: `${CM585PE_BASE}/video.mp4`, poster: `${CM585PE_BASE}/hero.jpg` },
+      ],
+      shortDescription:
+        "High-strength pure epoxy resin for deep embedment, large diameter holes, and heavy-duty structural anchoring.",
+      description: [
+        "CM585PE is a two-component pure epoxy anchoring system built for large diameter holes and deep embedment.",
+        "It is suited to high-load applications, including damp/flooded holes, and demanding environments such as marine or chemically exposed sites.",
+      ],
+      variant: "585ml cartridge",
+      material: "Pure epoxy",
+      applications: [
+        "Deep embedment and large diameter anchoring",
+        "Diamond-drilled hole anchoring",
+        "High chemical exposure environments",
+      ],
+      features: [
+        "Very high load capacity",
+        "Zero-shrink behavior",
+        "Longer working time",
+        "Suitable in dry, wet, and flooded holes",
+      ],
+      advantages: [
+        "Preferred for critical heavy-duty installations",
+        "Strong resistance in aggressive environments",
+      ],
+      specs: [
+        { label: "Product code", value: "CM585PE-PRO" },
+        { label: "Material", value: "Pure epoxy" },
+        { label: "Variant", value: "585 ml cartridge" },
+        { label: "System", value: "Two-component chemical injection" },
+      ],
+      documents: [
+        { title: "Product details", type: "DOCX", href: `${CM585PE_BASE}/details.docx` },
+      ],
+    },
   ],
   guns: [],
-  capsules: [],
-  studs: [],
+  capsules: [
+    {
+      id: "chemical-capsule-supercap",
+      slug: "icfs-chemical-capsule-supercap-epoxy-acrylate",
+      name: "ICFS Chemical Capsule Supercap (Epoxy Acrylate)",
+      shortName: "Supercap Epoxy Acrylate",
+      sku: "ICFS-CCS-SUPERCAP",
+      tag: "Epoxy Acrylate",
+      price: 420,
+      compareAtPrice: 560,
+      inStock: true,
+      image: `${CAPSULE_SUPERCAP_BASE}/hero.jpg`,
+      gallery: [
+        { type: "image", src: `${CAPSULE_SUPERCAP_BASE}/hero.jpg` },
+        { type: "video", src: `${CAPSULE_SUPERCAP_BASE}/video.mp4`, poster: `${CAPSULE_SUPERCAP_BASE}/hero.jpg` },
+      ],
+      shortDescription:
+        "Rapid-cure spin-in capsule system for strong stress-free anchoring in concrete and solid masonry.",
+      description: [
+        "Supercap is a glass capsule anchoring system with epoxy acrylate resin, activator, and aggregate in measured proportions.",
+        "It is designed for fast install anchor fixing in concrete and solid masonry using chisel-ended studs.",
+      ],
+      variant: "M8 to M30 drill-hole specific capsules",
+      material: "Epoxy acrylate capsule",
+      applications: ["Heavy-duty anchoring in concrete", "Solid masonry anchoring", "Stud-based spin-in installations"],
+      features: ["Rapid cure", "No special tools beyond standard rotary setup", "High-strength stress-free bond"],
+      documents: [{ title: "Product details", type: "DOCX", href: `${CAPSULE_SUPERCAP_BASE}/details.docx` }],
+    },
+  ],
+  studs: [
+    {
+      id: "chemical-anchor-stud-cas",
+      slug: "icfs-chemical-anchor-stud-cas",
+      name: "ICFS Chemical Anchor Stud CAS (Steel / SS A4-316)",
+      shortName: "CAS Chemical Anchor Stud",
+      sku: "ICFS-CAS-STUD",
+      tag: "Steel / SS A4-316",
+      price: 95,
+      compareAtPrice: 140,
+      inStock: true,
+      image: `${CAS_STUD_BASE}/hero.jpg`,
+      gallery: [
+        { type: "image", src: `${CAS_STUD_BASE}/hero.jpg` },
+        { type: "video", src: `${CAS_STUD_BASE}/video.mp4`, poster: `${CAS_STUD_BASE}/hero.jpg` },
+      ],
+      shortDescription:
+        "Chisel-ended stud for use with injection systems and glass capsules in masonry and concrete.",
+      description: [
+        "CAS studs are chemically bonded anchor studs for concrete and masonry with high loading capability.",
+        "The stud can be removed and re-tightened at nut level without disturbing bonded anchorage.",
+      ],
+      variant: "External hex drive compatible variants",
+      material: "Steel zinc plated / stainless steel A4-316",
+      applications: ["Concrete fastening", "Machine foundation installations", "General chemical anchor stud applications"],
+      features: ["High loading capacity", "Suitable for dry and water-saturated concrete", "Available in long lengths on request"],
+      documents: [{ title: "Product details", type: "DOCX", href: `${CAS_STUD_BASE}/details.docx` }],
+    },
+  ],
   mechanical: [],
-  foam: [],
+  foam: [
+    {
+      id: "foam-1k-assembly-750",
+      slug: "icfs-1k-assembly-foam-750ml",
+      name: "ICFS 1K Assembly Foam 750ML",
+      shortName: "1K Assembly Foam 750ML",
+      sku: "ICFS-1K-FOAM-750",
+      tag: "One-component PU Foam",
+      price: 480,
+      compareAtPrice: 650,
+      inStock: true,
+      image: `${FOAM_750_BASE}/hero.jpg`,
+      gallery: [
+        { type: "image", src: `${FOAM_750_BASE}/hero.jpg` },
+        { type: "video", src: `${FOAM_750_BASE}/video.mp4`, poster: `${FOAM_750_BASE}/hero.jpg` },
+      ],
+      shortDescription: "General-purpose expanding PU foam for installation and sealing tasks.",
+      description: [
+        "One-component self-expanding polyurethane foam with CFC-free propellant.",
+        "Used for filling, sealing, and insulation in common site installation work.",
+      ],
+      variant: "750ml can",
+      material: "Polyurethane foam",
+      applications: ["Window and door frame installation", "Filling cavities", "Thermal and acoustic sealing"],
+      features: ["Good adhesion on most substrates", "High filling capacity", "Stable expansion behavior"],
+      documents: [{ title: "Product details", type: "DOCX", href: `${FOAM_750_BASE}/details.docx` }],
+    },
+    {
+      id: "foam-1k-assembly-pro",
+      slug: "icfs-1k-assembly-foam-pro-gun-grade",
+      name: "ICFS 1K Assembly Foam Pro (Gun Grade)",
+      shortName: "1K Assembly Foam Pro",
+      sku: "ICFS-1K-FOAM-PRO",
+      tag: "Gun grade PU Foam",
+      price: 560,
+      compareAtPrice: 740,
+      inStock: true,
+      image: `${FOAM_PRO_BASE}/hero.jpg`,
+      gallery: [
+        { type: "image", src: `${FOAM_PRO_BASE}/hero.jpg` },
+        { type: "video", src: `${FOAM_PRO_BASE}/video.mp4`, poster: `${FOAM_PRO_BASE}/hero.jpg` },
+      ],
+      shortDescription: "Gun-grade expanding PU foam with better control and precision application.",
+      description: [
+        "Single-component PU foam for controlled gun application where cleaner bead quality is needed.",
+        "Supports installation, insulation, and sealing work across construction joints and openings.",
+      ],
+      variant: "Gun-grade can",
+      material: "Polyurethane foam",
+      applications: ["Door and window frame mounting", "Roof opening sealing", "Insulation gap filling"],
+      features: ["Controlled expansion with foam gun", "Good thermal and acoustic insulation", "Low shrink and stable curing"],
+      documents: [{ title: "Product details", type: "DOCX", href: `${FOAM_PRO_BASE}/details.docx` }],
+    },
+    {
+      id: "foam-fire-rated-b1",
+      slug: "icfs-1k-fire-rated-foam-b1",
+      name: "ICFS 1K Fire Rated Foam B1",
+      shortName: "Fire Rated Foam B1",
+      sku: "ICFS-1K-FIRE-B1",
+      tag: "Fire Rated PU Foam",
+      price: 520,
+      compareAtPrice: 690,
+      inStock: true,
+      image: `${FOAM_B1_BASE}/hero.jpg`,
+      gallery: [
+        { type: "image", src: `${FOAM_B1_BASE}/hero.jpg` },
+        { type: "video", src: `${FOAM_B1_BASE}/video.mp4`, poster: `${FOAM_B1_BASE}/hero.jpg` },
+      ],
+      shortDescription: "Fire-rated one-component PU foam with straw applicator for fire-seal applications.",
+      description: [
+        "Fire insulation foam with low post-expansion designed for demanding passive fire-seal work.",
+        "Suitable for doors, joints, and service penetrations where fire resistance is required.",
+      ],
+      variant: "Straw-grade can",
+      material: "Fire rated polyurethane foam",
+      applications: ["Fire door and window installation", "Fire-rated wall joint sealing", "Pipe/cable feed-through sealing"],
+      features: ["Fire class references as provided by client", "Good moisture and mold resistance", "Fast curing and easy application"],
+      documents: [{ title: "Product details", type: "DOCX", href: `${FOAM_B1_BASE}/details.docx` }],
+    },
+    {
+      id: "foam-fire-rated-b1-pro",
+      slug: "icfs-1k-fire-rated-foam-b1-gun-grade-pro",
+      name: "ICFS 1K Fire Rated Foam B1 Gun Grade Pro",
+      shortName: "Fire Rated Foam B1 Pro",
+      sku: "ICFS-1K-FIRE-B1-PRO",
+      tag: "Gun grade fire foam",
+      price: 640,
+      compareAtPrice: 820,
+      inStock: true,
+      image: `${FOAM_B1_PRO_BASE}/hero.jpg`,
+      gallery: [
+        { type: "image", src: `${FOAM_B1_PRO_BASE}/hero.jpg` },
+        { type: "video", src: `${FOAM_B1_PRO_BASE}/video.mp4`, poster: `${FOAM_B1_PRO_BASE}/hero.jpg` },
+      ],
+      shortDescription:
+        "High-performance gun-grade fire-rated PU foam for controlled installation and sealing.",
+      description: [
+        "Gun-grade B1 fire-rated foam developed for installers who need better control and finish quality.",
+        "Supports thermal and acoustic insulation with fire-resistant joint sealing usage.",
+      ],
+      variant: "Gun-grade can",
+      material: "Fire rated polyurethane foam",
+      applications: ["Fire-rated door/window installations", "Joint sealing in fire-rated walls", "Service penetration sealing"],
+      features: ["Low post-expansion", "Strong substrate adhesion", "Good low-temperature behavior"],
+      documents: [{ title: "Product details", type: "DOCX", href: `${FOAM_B1_PRO_BASE}/details.docx` }],
+    },
+    {
+      id: "gun-and-foam-cleaner",
+      slug: "icfs-gun-and-foam-cleaner",
+      name: "ICFS Gun and Foam Cleaner",
+      shortName: "Gun & Foam Cleaner",
+      sku: "ICFS-FOAM-CLEANER",
+      tag: "Cleaning spray",
+      price: 290,
+      compareAtPrice: 390,
+      inStock: true,
+      image: `${FOAM_CLEANER_BASE}/hero.jpg`,
+      gallery: [
+        { type: "image", src: `${FOAM_CLEANER_BASE}/hero.jpg` },
+        { type: "video", src: `${FOAM_CLEANER_BASE}/video.mp4`, poster: `${FOAM_CLEANER_BASE}/hero.jpg` },
+      ],
+      shortDescription:
+        "Ready-to-use spray cleaner for uncured PU foam on guns, valves, and nearby surfaces.",
+      description: [
+        "Cleaning spray formulated for PU foam gun maintenance and uncured foam removal.",
+        "Helps keep valves and dispensing parts clean for repeatable foam application quality.",
+      ],
+      variant: "Aerosol cleaning can",
+      material: "Foam cleaning solvent system",
+      applications: ["Cleaning PU foam guns", "Cleaning foam valves", "Removing uncured foam residue"],
+      features: ["Fast maintenance support", "Use with ICFS PU foam systems", "Ready-to-use can format"],
+      documents: [{ title: "Product details", type: "DOCX", href: `${FOAM_CLEANER_BASE}/details.docx` }],
+    },
+  ],
   nylon: [],
 };
 
