@@ -128,14 +128,24 @@ export default function ProductCard({ product, showCategory = false }) {
         </div>
 
         <div className="mt-auto flex items-center gap-2 pt-4">
-          <button
-            type="button"
-            onClick={() => addToCart(product.id, 1, { open: true })}
-            className="cursor-target btn-shine inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-brand text-[13px] font-semibold text-white transition hover:bg-brand-deep sm:text-[14px]"
-          >
-            <IconBag className="h-3.5 w-3.5" />
-            Add to cart
-          </button>
+          {product.optionGroups?.length > 0 ? (
+            <Link
+              href={href}
+              className="cursor-target btn-shine inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-brand text-[13px] font-semibold text-white transition hover:bg-brand-deep sm:text-[14px]"
+            >
+              <IconBag className="h-3.5 w-3.5" />
+              Choose options
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => addToCart(product.id, 1, { open: true })}
+              className="cursor-target btn-shine inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-brand text-[13px] font-semibold text-white transition hover:bg-brand-deep sm:text-[14px]"
+            >
+              <IconBag className="h-3.5 w-3.5" />
+              Add to cart
+            </button>
+          )}
           <Link
             href={href}
             className="cursor-target inline-flex h-10 items-center justify-center rounded-full border border-black/10 px-3.5 text-[13px] font-semibold text-ink/70 transition hover:border-brand hover:text-brand sm:text-[14px]"

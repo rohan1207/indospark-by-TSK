@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/router";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCartWishlist } from "@/components/shop/CartWishlistContext";
+import { useAuth } from "@/components/account/AuthContext";
 
 const aboutLinks = [
   { label: "Overview", href: "/about#overview" },
@@ -112,6 +113,18 @@ const IconChevron = ({ className = "h-3.5 w-3.5" }) => (
   </svg>
 );
 
+const IconUser = ({ className = "h-5 w-5" }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+    <circle cx="12" cy="8" r="3.2" stroke="currentColor" strokeWidth="1.6" />
+    <path
+      d="M5 19.2c1.2-3.1 3.6-4.7 7-4.7s5.8 1.6 7 4.7"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
 function NavItem({ link, active }) {
   const [open, setOpen] = useState(false);
   const hasChildren = Boolean(link.children?.length);
@@ -181,6 +194,7 @@ function NavItem({ link, active }) {
 export default function Navbar() {
   const router = useRouter();
   const { cartCount, wishlistCount, compareCount, openCart } = useCartWishlist();
+  const { isAuthenticated } = useAuth();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [mobileOpen, setMobileOpen] = useState(null);
@@ -308,6 +322,17 @@ export default function Navbar() {
                 {wishlistCount > 99 ? "99+" : wishlistCount}
               </span>
             )}
+          </Link>
+          <Link
+            href={isAuthenticated ? "/account" : "/account/login"}
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-ink/70 transition hover:bg-black/[0.04] hover:text-ink"
+            aria-label={isAuthenticated ? "My account" : "Sign in"}
+            title={isAuthenticated ? "My account" : "Sign in"}
+          >
+            <IconUser className="h-5 w-5" />
+            {isAuthenticated ? (
+              <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white" />
+            ) : null}
           </Link>
           <button
             type="button"

@@ -2,10 +2,16 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { getProductById } from "@/data/shopCatalog";
+import {
+  cartLineKey,
+  formatSelectedOptions,
+  resolveSelectedOptions,
+  totalPiecesForSelection,
+} from "@/lib/productOptions";
 
 const CartWishlistContext = createContext(null);
 
-const CART_KEY = "icfs-cart-v1";
+const CART_KEY = "icfs-cart-v2";
 const WISH_KEY = "icfs-wishlist-v1";
 const COMPARE_KEY = "icfs-compare-v1";
 export const COMPARE_MAX = 3;
@@ -28,8 +34,29 @@ function normalizeToast(input) {
   return { message: String(input) };
 }
 
+function normalizeCart(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((line) => {
+      const id = String(line?.id || "").trim();
+      if (!id) return null;
+      const qty = Math.max(1, Math.min(999, Number(line.qty) || 1));
+      const options =
+        line?.options && typeof line.options === "object" && !Array.isArray(line.options)
+          ? line.options
+          : {};
+      return {
+        id,
+        qty,
+        options,
+        key: String(line?.key || cartLineKey(id, options)),
+      };
+    })
+    .filter(Boolean);
+}
+
 export function CartWishlistProvider({ children }) {
-  const [cart, setCart] = useState([]); // [{ id, qty }]
+  const [cart, setCart] = useState([]); // [{ id, qty, options, key }]
   const [wishlist, setWishlist] = useState([]); // [id]
   const [compare, setCompare] = useState([]); // [id]
   const [cartOpen, setCartOpen] = useState(false);
@@ -37,7 +64,7 @@ export function CartWishlistProvider({ children }) {
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
-    setCart(readJson(CART_KEY, []));
+    setCart(normalizeCart(readJson(CART_KEY, [])));
     setWishlist(readJson(WISH_KEY, []));
     const savedCompare = readJson(COMPARE_KEY, []);
     setCompare(Array.isArray(savedCompare) ? savedCompare.slice(0, COMPARE_MAX) : []);
@@ -72,15 +99,24 @@ export function CartWishlistProvider({ children }) {
   const toggleCart = useCallback(() => setCartOpen((v) => !v), []);
 
   const addToCart = useCallback(
-    (productId, qty = 1, { open = true } = {}) => {
+    (productId, qty = 1, { open = true, options = {} } = {}) => {
+      const key = cartLineKey(productId, options);
       setCart((prev) => {
-        const existing = prev.find((l) => l.id === productId);
+        const existing = prev.find((l) => l.key === key);
         if (existing) {
           return prev.map((l) =>
-            l.id === productId ? { ...l, qty: Math.min(999, l.qty + qty) } : l
+            l.key === key ? { ...l, qty: Math.min(999, l.qty + qty) } : l
           );
         }
-        return [...prev, { id: productId, qty: Math.min(999, qty) }];
+        return [
+          ...prev,
+          {
+            id: productId,
+            qty: Math.min(999, qty),
+            options: { ...options },
+            key,
+          },
+        ];
       });
       if (open) setCartOpen(true);
       const product = getProductById(productId);
@@ -89,16 +125,22 @@ export function CartWishlistProvider({ children }) {
     [showToast]
   );
 
-  const setQty = useCallback((productId, qty) => {
+  const setQty = useCallback((lineKeyOrProductId, qty) => {
     const next = Math.max(0, Math.min(999, Number(qty) || 0));
     setCart((prev) => {
-      if (next <= 0) return prev.filter((l) => l.id !== productId);
-      return prev.map((l) => (l.id === productId ? { ...l, qty: next } : l));
+      if (next <= 0) {
+        return prev.filter((l) => l.key !== lineKeyOrProductId && l.id !== lineKeyOrProductId);
+      }
+      return prev.map((l) =>
+        l.key === lineKeyOrProductId || l.id === lineKeyOrProductId ? { ...l, qty: next } : l
+      );
     });
   }, []);
 
-  const removeFromCart = useCallback((productId) => {
-    setCart((prev) => prev.filter((l) => l.id !== productId));
+  const removeFromCart = useCallback((lineKeyOrProductId) => {
+    setCart((prev) =>
+      prev.filter((l) => l.key !== lineKeyOrProductId && l.id !== lineKeyOrProductId)
+    );
   }, []);
 
   const clearCart = useCallback(() => setCart([]), []);
@@ -189,9 +231,13 @@ export function CartWishlistProvider({ children }) {
         .map((line) => {
           const product = getProductById(line.id);
           if (!product) return null;
+          const selectedOptions = resolveSelectedOptions(product, line.options);
           return {
             ...line,
             product,
+            selectedOptions,
+            optionsLabel: formatSelectedOptions(selectedOptions),
+            totalPieces: totalPiecesForSelection(selectedOptions, line.qty),
             lineTotal: product.price * line.qty,
           };
         })

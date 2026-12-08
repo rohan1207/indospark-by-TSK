@@ -6,6 +6,7 @@ import AboutPreview from "@/components/home/AboutPreview";
 // import ShopByCategory from "@/components/home/ShopByCategory";
 import ShowcaseSlider from "@/components/home/ShowcaseSlider";
 import ProductShop from "@/components/home/ProductShop";
+import OffersPromo from "@/components/home/OffersPromo";
 import WhyChoose from "@/components/home/WhyChoose";
 import PullOutTestBanner from "@/components/home/PullOutTestBanner";
 import Testimonials from "@/components/home/Testimonials";
@@ -29,6 +30,7 @@ export default function Home() {
         <PullOutTestBanner />
         {/* <ShopByCategory /> */}
         <ProductShop />
+        <OffersPromo />
         <ShowcaseSlider />
         <WhyChoose />
         <Testimonials />

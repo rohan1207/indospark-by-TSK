@@ -1,13 +1,29 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { SERVICES } from "./servicesData";
 
-function FadeIn({ children, className = "", delay = 0 }) {
+const SERVICE_OPTIONS = [
+  { value: "pull-out-test", label: "Pull Out Test" },
+  { value: "installation", label: "Installation" },
+  { value: "both", label: "Both services" },
+];
+
+const EMPTY_ENQUIRY = {
+  name: "",
+  phone: "",
+  email: "",
+  service: "pull-out-test",
+  message: "",
+};
+
+function FadeIn({ children, className = "", delay = 0, id }) {
   return (
     <motion.div
+      id={id}
       className={className}
       initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -16,6 +32,150 @@ function FadeIn({ children, className = "", delay = 0 }) {
     >
       {children}
     </motion.div>
+  );
+}
+
+function ServiceEnquiryForm() {
+  const [form, setForm] = useState(EMPTY_ENQUIRY);
+  const [error, setError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  const set = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }));
+
+  const onSubmit = (e) => {
+    e.preventDefault();
+    setError("");
+    if (!form.name.trim()) {
+      setError("Please enter your name.");
+      return;
+    }
+    if (form.phone.replace(/\D/g, "").length < 10) {
+      setError("Please enter a valid phone number.");
+      return;
+    }
+    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+      setError("Please enter a valid email.");
+      return;
+    }
+    setSubmitted(true);
+  };
+
+  if (submitted) {
+    return (
+      <div className="rounded-[1.35rem] bg-white px-6 py-10 text-center ring-1 ring-black/[0.06] sm:rounded-[1.5rem] sm:px-10">
+        <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-brand">
+          Enquiry received
+        </p>
+        <h3 className="mt-2 text-[clamp(1.25rem,2.4vw,1.65rem)] font-bold tracking-[-0.03em] text-ink">
+          Thanks{form.name ? `, ${form.name.split(" ")[0]}` : ""}. We will call you shortly.
+        </h3>
+        <p className="mx-auto mt-2 max-w-md text-[15px] text-ink/55">
+          Our services team will confirm scope and schedule for your site.
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setSubmitted(false);
+            setForm(EMPTY_ENQUIRY);
+          }}
+          className="cursor-target mt-6 inline-flex h-11 items-center rounded-full bg-ink px-5 text-[14px] font-semibold text-white transition hover:bg-brand"
+        >
+          Send another enquiry
+        </button>
+      </div>
+    );
+  }
+
+  const fieldClass =
+    "h-11 w-full rounded-xl border border-black/10 bg-[#fafafa] px-3.5 text-[15px] text-ink outline-none transition placeholder:text-ink/35 focus:border-brand/40 focus:bg-white focus:ring-2 focus:ring-brand/10";
+
+  return (
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      className="rounded-[1.35rem] bg-white p-5 ring-1 ring-black/[0.06] sm:rounded-[1.5rem] sm:p-7"
+    >
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <label className="block">
+          <span className="mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.12em] text-ink/40">
+            Name *
+          </span>
+          <input
+            className={fieldClass}
+            value={form.name}
+            onChange={set("name")}
+            placeholder="Your name"
+            autoComplete="name"
+          />
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.12em] text-ink/40">
+            Phone *
+          </span>
+          <input
+            className={fieldClass}
+            value={form.phone}
+            onChange={set("phone")}
+            placeholder="Mobile number"
+            inputMode="tel"
+            autoComplete="tel"
+          />
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.12em] text-ink/40">
+            Email *
+          </span>
+          <input
+            className={fieldClass}
+            type="email"
+            value={form.email}
+            onChange={set("email")}
+            placeholder="you@company.com"
+            autoComplete="email"
+          />
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.12em] text-ink/40">
+            Service *
+          </span>
+          <select className={fieldClass} value={form.service} onChange={set("service")}>
+            {SERVICE_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_auto] lg:items-end">
+        <label className="block">
+          <span className="mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.12em] text-ink/40">
+            Short message
+          </span>
+          <input
+            className={fieldClass}
+            value={form.message}
+            onChange={set("message")}
+            placeholder="Site city, preferred date, or brief requirement"
+          />
+        </label>
+        <button
+          type="submit"
+          className="cursor-target btn-shine inline-flex h-11 w-full items-center justify-center rounded-xl bg-brand px-7 text-[14px] font-bold uppercase tracking-[0.06em] text-white transition hover:bg-brand-deep lg:w-auto lg:min-w-[10.5rem]"
+        >
+          Send enquiry
+        </button>
+      </div>
+
+      {error ? (
+        <p className="mt-3 text-[14px] font-medium text-brand">{error}</p>
+      ) : (
+        <p className="mt-3 text-[13px] text-ink/40">
+          Or call toll free 1800 123 500 023 · email@icfs.in
+        </p>
+      )}
+    </form>
   );
 }
 
@@ -41,12 +201,12 @@ export default function ServicesHub() {
                 testing, and install chemical and mechanical fasteners correctly.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Link
-                  href="/contact"
+                <a
+                  href="#service-enquiry"
                   className="cursor-target btn-shine inline-flex h-11 items-center rounded-full bg-brand px-6 text-[14px] font-bold uppercase tracking-[0.06em] text-white transition hover:bg-brand-deep"
                 >
                   Request service
-                </Link>
+                </a>
                 <a
                   href="#service-lines"
                   className="cursor-target inline-flex h-11 items-center rounded-full border border-black/10 bg-white px-5 text-[14px] font-semibold text-ink transition hover:border-brand/40 hover:text-brand"
@@ -97,6 +257,21 @@ export default function ServicesHub() {
               </Link>
             ))}
           </div>
+
+          <FadeIn className="mt-10 scroll-mt-28 sm:mt-12" id="service-enquiry">
+            <div className="mb-5 max-w-2xl sm:mb-6">
+              <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-brand">
+                Get in touch
+              </p>
+              <h3 className="mt-2 text-[clamp(1.35rem,2.6vw,1.85rem)] font-bold tracking-[-0.03em] text-ink">
+                Request a service
+              </h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-ink/55">
+                Tell us what you need on site. We will get back with the next step.
+              </p>
+            </div>
+            <ServiceEnquiryForm />
+          </FadeIn>
         </div>
       </section>
 
@@ -157,21 +332,6 @@ export default function ServicesHub() {
               </FadeIn>
             ))}
           </div>
-
-          <FadeIn className="mt-14 overflow-hidden rounded-[1.75rem] bg-steel px-6 py-10 text-center text-white sm:rounded-[2rem] sm:px-10">
-            <h3 className="text-[clamp(1.25rem,2.4vw,1.75rem)] font-bold tracking-[-0.03em]">
-              Need a pull-out test or installation crew?
-            </h3>
-            <p className="mx-auto mt-3 max-w-md text-[15px] text-white/60">
-              Call toll free 1800 123 500 023 or email email@icfs.in, we serve sites across India.
-            </p>
-            <Link
-              href="/contact"
-              className="cursor-target btn-shine mt-6 inline-flex h-11 items-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white transition hover:bg-brand-deep"
-            >
-              Contact us
-            </Link>
-          </FadeIn>
         </div>
       </section>
     </>

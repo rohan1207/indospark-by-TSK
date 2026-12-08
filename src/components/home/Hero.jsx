@@ -71,7 +71,7 @@ export default function Hero() {
               anchor fasteners
             </h1>
 
-            <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center lg:mt-6">
+            <div className="mt-5 lg:mt-6">
               <div className="inline-flex w-fit items-center gap-1.5 rounded-full border border-black/8 bg-white p-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
                 <Link
                   href="/shop"
@@ -86,10 +86,6 @@ export default function Hero() {
                   Send enquiry
                 </Link>
               </div>
-
-              <p className="max-w-[280px] text-[16px] leading-relaxed text-ink/55">
-                Right product on time: ICFS chemical and mechanical anchors across India.
-              </p>
             </div>
           </div>
 

@@ -2,6 +2,7 @@ import { Outfit } from "next/font/google";
 import SiteCursor from "@/components/effects/SiteCursor";
 import DesktopOnlyGate from "@/components/layout/DesktopOnlyGate";
 import { CartWishlistProvider } from "@/components/shop/CartWishlistContext";
+import { AuthProvider } from "@/components/account/AuthContext";
 import CartDrawer, { ShopToast } from "@/components/shop/CartDrawer";
 import CompareBar from "@/components/shop/CompareBar";
 import "@/styles/globals.css";
@@ -16,13 +17,15 @@ export default function App({ Component, pageProps }) {
   return (
     <div className={`${outfit.variable} font-sans`}>
       <DesktopOnlyGate>
-        <CartWishlistProvider>
-          <SiteCursor />
-          <Component {...pageProps} />
-          <CartDrawer />
-          <CompareBar />
-          <ShopToast />
-        </CartWishlistProvider>
+        <AuthProvider>
+          <CartWishlistProvider>
+            <SiteCursor />
+            <Component {...pageProps} />
+            <CartDrawer />
+            <CompareBar />
+            <ShopToast />
+          </CartWishlistProvider>
+        </AuthProvider>
       </DesktopOnlyGate>
     </div>
   );

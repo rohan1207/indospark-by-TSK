@@ -149,40 +149,53 @@ export default function Testimonials() {
       className="bg-white text-ink"
       aria-labelledby="testimonials-heading"
     >
-      <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-12 sm:px-5 sm:py-14 lg:grid-cols-12 lg:gap-10 lg:px-6 lg:py-16 xl:px-8">
-        <div className="flex flex-col justify-center lg:col-span-5">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-brand">
-            Testimonials
-          </p>
-          <h2
-            id="testimonials-heading"
-            className="mt-2 max-w-md text-[clamp(1.75rem,3.2vw,2.6rem)] font-bold leading-[1.12] tracking-[-0.03em] text-ink"
-          >
-            Trusted By Structural Engineers &amp; Builders
-          </h2>
-          <p className="mt-4 max-w-sm text-[16px] leading-relaxed text-ink/55">
-            Structural Consultants rely on ICFS Anchor Fasteners.
-          </p>
+      <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-10 sm:px-5 sm:py-12 lg:h-[min(34rem,calc(100svh-7.5rem))] lg:grid-cols-12 lg:items-stretch lg:gap-8 lg:px-6 lg:py-12 xl:px-8">
+        <div className="flex min-h-0 flex-col lg:col-span-5 lg:h-full">
+          <div className="shrink-0">
+            <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-brand">
+              Testimonials
+            </p>
+            <h2
+              id="testimonials-heading"
+              className="mt-2 max-w-md text-[clamp(1.55rem,2.8vw,2.15rem)] font-bold leading-[1.12] tracking-[-0.03em] text-ink"
+            >
+              Trusted By Structural Engineers &amp; Builders
+            </h2>
+            <p className="mt-2.5 max-w-sm text-[15px] leading-relaxed text-ink/55">
+              Structural Consultants rely on ICFS Anchor Fasteners.
+            </p>
 
-          <div className="mt-5 flex items-center gap-2 text-[15px] text-ink/65">
-            <span className="tracking-wide text-brand" aria-hidden="true">
-              ★★★★★
-            </span>
-            <span>4.9 from project reviews</span>
+            <div className="mt-3 flex items-center gap-2 text-[14px] text-ink/65">
+              <span className="tracking-wide text-brand" aria-hidden="true">
+                ★★★★★
+              </span>
+              <span>4.9 from project reviews</span>
+            </div>
+
+            <Link
+              href="/contact"
+              className="cursor-target btn-shine mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-brand"
+            >
+              Talk to us
+              <span aria-hidden="true">→</span>
+            </Link>
           </div>
 
-          <Link
-            href="/contact"
-            className="cursor-target btn-shine mt-7 inline-flex w-fit items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-brand"
-          >
-            Talk to us
-            <span aria-hidden="true">→</span>
-          </Link>
+          <div className="mt-5 flex-1 overflow-hidden rounded-[1.15rem] bg-ink shadow-[0_18px_40px_-28px_rgba(0,0,0,0.45)] ring-1 ring-black/[0.08] sm:rounded-[1.35rem] lg:mt-5 lg:min-h-0">
+            <div className="relative aspect-video w-full lg:aspect-auto lg:h-full lg:min-h-0">
+              <iframe
+                className="absolute inset-0 h-full w-full"
+                src="https://www.youtube.com/embed/OI_HFwyhDUg?si=8RfqFektS7l__GFc&autoplay=1&mute=1&playsinline=1&rel=0&loop=1&playlist=OI_HFwyhDUg"
+                title="YouTube video player"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+            </div>
+          </div>
         </div>
 
-        <div className="relative h-[420px] lg:col-span-7 lg:h-[480px]">
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-16 bg-gradient-to-b from-white to-transparent" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 bg-gradient-to-t from-white to-transparent" />
+        <div className="relative h-[22rem] min-h-0 sm:h-[24rem] lg:col-span-7 lg:h-full">
           <div className="grid h-full grid-cols-1 gap-3 sm:grid-cols-2">
             <MarqueeColumn items={COLUMN_A} direction="up" />
             <MarqueeColumn items={COLUMN_B} direction="down" className="hidden sm:block" />

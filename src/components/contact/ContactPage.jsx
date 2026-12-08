@@ -212,12 +212,16 @@ export default function ContactPage() {
             </div>
 
             <div className="mt-8 grid max-w-md grid-cols-3 gap-3 border-t border-black/[0.08] pt-6">
-              {CONTACT_OFFICES.map((o) => (
-                <div key={o.id}>
+              {[
+                { label: "Manufacturing", title: "Kolhapur" },
+                { label: "Branch & Technical Hub", title: "Pune, Mumbai" },
+                { label: "Pan-India Delivery", title: "250+ Dealers" },
+              ].map((item) => (
+                <div key={item.title}>
                   <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink/35">
-                    {o.label.replace(" Branch", "").replace("Head Office", "HQ")}
+                    {item.label}
                   </p>
-                  <p className="mt-1 text-[15px] font-bold tracking-[-0.02em] text-ink">{o.title}</p>
+                  <p className="mt-1 text-[15px] font-bold tracking-[-0.02em] text-ink">{item.title}</p>
                 </div>
               ))}
             </div>

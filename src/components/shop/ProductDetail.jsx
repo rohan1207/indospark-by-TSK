@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -8,6 +8,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import ProductCard from "./ProductCard";
 import { formatMoney, useCartWishlist } from "./CartWishlistContext";
 import { getRelatedProducts } from "@/data/shopCatalog";
+import {
+  defaultOptionSelection,
+  normalizeOptionGroups,
+  resolveSelectedOptions,
+  selectionComplete,
+  totalPiecesForSelection,
+} from "@/lib/productOptions";
 
 const TABS = [
   { id: "description", label: "Description" },
@@ -17,6 +24,78 @@ const TABS = [
   { id: "applications", label: "Applications & Advantages" },
   { id: "installation", label: "Installation" },
 ];
+
+function OptionPillsGroup({ group, selectedId, onSelect }) {
+  const listRef = useRef(null);
+  const [expanded, setExpanded] = useState(false);
+  const [needsMore, setNeedsMore] = useState(false);
+  const [rowHeight, setRowHeight] = useState(40);
+
+  useLayoutEffect(() => {
+    const el = listRef.current;
+    if (!el) return undefined;
+
+    const measure = () => {
+      const first = el.querySelector("[data-option-pill]");
+      const h = first ? first.getBoundingClientRect().height : 40;
+      setRowHeight(h);
+      // Allow a couple of pixels of tolerance for sub-pixel layout.
+      setNeedsMore(el.scrollHeight > h + 6);
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [group.values, expanded]);
+
+  useEffect(() => {
+    if (expanded || !selectedId) return;
+    const el = listRef.current;
+    if (!el) return;
+    const active = el.querySelector(`[data-option-pill][data-value-id="${selectedId}"]`);
+    if (active && active.offsetTop > 4) setExpanded(true);
+  }, [selectedId, expanded, needsMore]);
+
+  return (
+    <div>
+      <div
+        ref={listRef}
+        className={`mt-2.5 flex flex-wrap gap-2 ${expanded ? "" : "overflow-hidden"}`}
+        style={expanded ? undefined : { maxHeight: rowHeight }}
+      >
+        {group.values.map((value) => {
+          const activeValue = selectedId === value.id;
+          return (
+            <button
+              key={value.id}
+              type="button"
+              data-option-pill
+              data-value-id={value.id}
+              onClick={() => onSelect(value.id)}
+              className={`cursor-target min-w-[3.25rem] rounded-lg border px-3 py-2 text-[14px] font-semibold transition ${
+                activeValue
+                  ? "border-brand bg-brand text-white"
+                  : "border-black/10 bg-white text-ink hover:border-brand/40"
+              }`}
+            >
+              {value.label}
+            </button>
+          );
+        })}
+      </div>
+      {needsMore && (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          className="cursor-target mt-2.5 text-[13px] font-semibold text-brand transition hover:text-brand-deep"
+        >
+          {expanded ? "Show less" : "More"}
+        </button>
+      )}
+    </div>
+  );
+}
 
 function IconCart({ className = "h-4 w-4" }) {
   return (
@@ -105,7 +184,18 @@ export default function ProductDetail({ product }) {
     useCartWishlist();
   const [qty, setQty] = useState(1);
   const [activeMedia, setActiveMedia] = useState(0);
-  const [tab, setTab] = useState("description");
+  const [tab, setTab] = useState(null);
+  const optionGroups = useMemo(
+    () => normalizeOptionGroups(product.optionGroups),
+    [product.optionGroups]
+  );
+  const [selectedOptions, setSelectedOptions] = useState(() =>
+    defaultOptionSelection(product)
+  );
+  useEffect(() => {
+    setSelectedOptions(defaultOptionSelection(product));
+    setQty(1);
+  }, [product.id]);
   const wishlisted = isWishlisted(product.id);
   const inCompare = isInCompare(product.id);
   const related = useMemo(() => getRelatedProducts(product, 4), [product]);
@@ -117,10 +207,24 @@ export default function ProductDetail({ product }) {
   const technicalDatasheets = product.technicalDatasheets || [];
   const hasLoadContent =
     (product.loadCharts?.length ?? 0) > 0 || technicalDatasheets.length > 0;
+  const optionsReady = selectionComplete(product, selectedOptions);
+  const resolvedSelection = useMemo(
+    () => resolveSelectedOptions(product, selectedOptions),
+    [product, selectedOptions]
+  );
+  const totalPieces = totalPiecesForSelection(resolvedSelection, qty);
 
   const bump = (dir) => setQty((q) => Math.max(1, Math.min(999, q + dir)));
   const prevImg = () => setActiveMedia((i) => (i - 1 + gallery.length) % gallery.length);
   const nextImg = () => setActiveMedia((i) => (i + 1) % gallery.length);
+  const chooseOption = (groupId, valueId) => {
+    setSelectedOptions((prev) => ({ ...prev, [groupId]: valueId }));
+  };
+  const resetOptions = () => setSelectedOptions(defaultOptionSelection(product));
+  const addConfigured = (open) => {
+    if (!optionsReady) return;
+    addToCart(product.id, qty, { open, options: selectedOptions });
+  };
 
   const descriptionBlocks = Array.isArray(product.description)
     ? product.description
@@ -293,46 +397,111 @@ export default function ProductDetail({ product }) {
 
           <p className="mt-1 text-[13px] text-ink/40">SKU · {product.sku}</p>
 
-          {/* Purchase box */}
-          <div className="mt-7 rounded-2xl border border-black/[0.08] bg-[#fafafa] p-4 sm:p-5">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink/40">
-              Select quantity
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center overflow-hidden rounded-xl border border-black/10 bg-white">
+          {optionGroups.length > 0 && (
+            <div className="mt-7 space-y-5">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-[15px] font-bold tracking-[-0.01em] text-ink">Choose options</p>
                 <button
                   type="button"
-                  aria-label="Decrease quantity"
-                  onClick={() => bump(-1)}
-                  className="cursor-target h-11 w-11 text-[18px] text-ink/55 transition hover:bg-black/[0.03] hover:text-brand"
+                  onClick={resetOptions}
+                  className="cursor-target text-[12px] font-semibold uppercase tracking-[0.12em] text-brand transition hover:text-brand-deep"
                 >
-                  −
-                </button>
-                <input
-                  type="number"
-                  min={1}
-                  max={999}
-                  value={qty}
-                  onChange={(e) =>
-                    setQty(Math.max(1, Math.min(999, Number(e.target.value) || 1)))
-                  }
-                  className="h-11 w-14 border-x border-black/10 bg-transparent text-center text-[16px] font-semibold tabular-nums text-ink outline-none"
-                  aria-label="Quantity"
-                />
-                <button
-                  type="button"
-                  aria-label="Increase quantity"
-                  onClick={() => bump(1)}
-                  className="cursor-target h-11 w-11 text-[18px] text-ink/55 transition hover:bg-black/[0.03] hover:text-brand"
-                >
-                  +
+                  Start over
                 </button>
               </div>
 
+              {optionGroups.map((group) => (
+                <div key={group.id}>
+                  <p className="text-[14px] font-semibold text-ink">{group.label}</p>
+                  {group.type === "select" ? (
+                    <div className="relative mt-2.5">
+                      <select
+                        value={selectedOptions[group.id] || ""}
+                        onChange={(e) => chooseOption(group.id, e.target.value)}
+                        className="cursor-target h-11 w-full appearance-none rounded-xl border border-black/10 bg-white px-4 pr-10 text-[15px] font-medium text-ink outline-none transition focus:border-brand"
+                      >
+                        <option value="">Please select</option>
+                        {group.values.map((value) => (
+                          <option key={value.id} value={value.id}>
+                            {value.label}
+                          </option>
+                        ))}
+                      </select>
+                      <span
+                        className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-brand"
+                        aria-hidden
+                      >
+                        ▾
+                      </span>
+                    </div>
+                  ) : (
+                    <OptionPillsGroup
+                      group={group}
+                      selectedId={selectedOptions[group.id]}
+                      onSelect={(valueId) => chooseOption(group.id, valueId)}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Purchase box */}
+          <div className="mt-7 rounded-2xl border border-black/[0.08] bg-[#fafafa] p-4 sm:p-5">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink/40">
+                  Quantity
+                </p>
+                <div className="mt-3 inline-flex items-center overflow-hidden rounded-xl border border-black/10 bg-white">
+                  <button
+                    type="button"
+                    aria-label="Decrease quantity"
+                    onClick={() => bump(-1)}
+                    className="cursor-target h-11 w-11 text-[18px] text-ink/55 transition hover:bg-black/[0.03] hover:text-brand"
+                  >
+                    −
+                  </button>
+                  <input
+                    type="number"
+                    min={1}
+                    max={999}
+                    value={qty}
+                    onChange={(e) =>
+                      setQty(Math.max(1, Math.min(999, Number(e.target.value) || 1)))
+                    }
+                    className="h-11 w-14 border-x border-black/10 bg-transparent text-center text-[16px] font-semibold tabular-nums text-ink outline-none"
+                    aria-label="Quantity"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Increase quantity"
+                    onClick={() => bump(1)}
+                    className="cursor-target h-11 w-11 text-[18px] text-ink/55 transition hover:bg-black/[0.03] hover:text-brand"
+                  >
+                    +
+                  </button>
+                </div>
+                <p className="mt-1.5 text-[12px] text-ink/40">Packs</p>
+              </div>
+              {totalPieces != null && (
+                <div className="text-right">
+                  <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink/40">
+                    Total pieces
+                  </p>
+                  <p className="mt-2 text-[28px] font-bold tabular-nums tracking-[-0.03em] text-ink">
+                    {totalPieces}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => addToCart(product.id, qty, { open: true })}
-                className="cursor-target btn-shine inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-5 text-[15px] font-semibold text-white transition hover:bg-brand-deep sm:min-w-[10rem]"
+                disabled={!optionsReady}
+                onClick={() => addConfigured(true)}
+                className="cursor-target btn-shine inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-5 text-[15px] font-semibold text-white transition hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-45 sm:min-w-[10rem]"
               >
                 <IconCart />
                 Add To Cart
@@ -401,11 +570,12 @@ export default function ProductDetail({ product }) {
             </Link>
             <button
               type="button"
+              disabled={!optionsReady}
               onClick={() => {
-                addToCart(product.id, qty, { open: false });
+                addConfigured(false);
                 router.push("/checkout");
               }}
-              className="cursor-target inline-flex h-10 items-center gap-2 rounded-xl border border-black/10 px-3.5 text-[14px] font-semibold text-ink/65 transition hover:border-brand hover:text-brand"
+              className="cursor-target inline-flex h-10 items-center gap-2 rounded-xl border border-black/10 px-3.5 text-[14px] font-semibold text-ink/65 transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-45"
             >
               Buy now · {formatMoney(product.price * qty)}
             </button>
@@ -429,41 +599,69 @@ export default function ProductDetail({ product }) {
       </div>
 
       {/* Tabs */}
-      <div id="product-details" className="scroll-mt-24 border-t border-black/[0.06] bg-white">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-5 lg:px-6 xl:px-8">
+      <div id="product-details" className="scroll-mt-24 border-t border-black/[0.06] bg-[#f4f4f4]">
+        <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-5 sm:py-10 lg:px-6 xl:px-8">
           <div
             role="tablist"
-            className="flex gap-0 overflow-x-auto border-b border-black/[0.08] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            aria-label="Product information"
+            className="flex flex-wrap gap-2.5 sm:gap-3"
           >
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={tab === t.id}
-                onClick={() => setTab(t.id)}
-                className={`cursor-target relative shrink-0 px-4 py-4 text-[14px] font-semibold transition sm:px-5 sm:text-[15px] ${
-                  tab === t.id ? "text-brand" : "text-ink/45 hover:text-ink/70"
-                }`}
-              >
-                {t.label}
-                {tab === t.id && (
-                  <motion.span
-                    layoutId="pdp-tab"
-                    className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-brand"
-                  />
-                )}
-              </button>
-            ))}
+            {TABS.map((t) => {
+              const selected = tab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-expanded={selected}
+                  onClick={() => setTab((prev) => (prev === t.id ? null : t.id))}
+                  className={`cursor-target group inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-[13px] font-semibold tracking-[-0.01em] transition duration-200 sm:px-5 sm:py-3 sm:text-[14px] ${
+                    selected
+                      ? "border-brand bg-brand text-white shadow-[0_10px_24px_-12px_rgba(201,52,46,0.7)]"
+                      : "border-black/[0.08] bg-white text-ink/70 shadow-[0_1px_0_rgba(0,0,0,0.04)] hover:-translate-y-0.5 hover:border-brand/35 hover:text-ink hover:shadow-[0_10px_22px_-14px_rgba(0,0,0,0.35)]"
+                  }`}
+                >
+                  <span>{t.label}</span>
+                  <span
+                    className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] transition ${
+                      selected
+                        ? "bg-white/20 text-white"
+                        : "bg-ink/[0.06] text-ink/45 group-hover:bg-brand/10 group-hover:text-brand"
+                    }`}
+                    aria-hidden
+                  >
+                    <svg
+                      viewBox="0 0 12 12"
+                      className={`h-2.5 w-2.5 transition-transform duration-200 ${
+                        selected ? "rotate-180" : ""
+                      }`}
+                      fill="none"
+                    >
+                      <path
+                        d="M2.5 4.25 6 7.75l3.5-3.5"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          <motion.div
-            key={tab}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22 }}
-            className="py-10 sm:py-12"
-          >
+          <AnimatePresence initial={false} mode="wait">
+            {tab && (
+              <motion.div
+                key={tab}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 4 }}
+                transition={{ duration: 0.2 }}
+                className="mt-5 rounded-[1.35rem] border border-black/[0.06] bg-white px-5 py-7 shadow-[0_18px_40px_-28px_rgba(0,0,0,0.35)] sm:mt-6 sm:px-7 sm:py-9"
+              >
             {tab === "description" && (
               <div className="max-w-3xl space-y-5 text-[16px] leading-relaxed text-ink/65">
                 {descriptionBlocks.map((para) => (
@@ -677,7 +875,9 @@ export default function ProductDetail({ product }) {
                 )}
               </div>
             )}
-          </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 

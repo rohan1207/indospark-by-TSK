@@ -168,7 +168,7 @@ function SocialLink({ link }) {
   );
 }
 
-export default function Footer() {
+export default function Footer({ compact = false } = {}) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState("idle");
 
@@ -182,6 +182,40 @@ export default function Footer() {
   const scrollTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  if (compact) {
+    return (
+      <footer
+        className="shrink-0 border-t border-black/[0.07] bg-white"
+        aria-label="Site footer"
+      >
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5 lg:px-6 xl:px-8">
+          <Link href="/" className="shrink-0" aria-label="ICFS home">
+            <Image
+              src="/logo1.png"
+              alt="ICFS: Indo Construction Fastening Systems"
+              width={140}
+              height={46}
+              className="h-7 w-auto"
+            />
+          </Link>
+          <p className="text-[12px] text-ink/40 sm:text-[13px]">
+            All content © ICFS {new Date().getFullYear()} · Anchor fasteners since 1978
+          </p>
+          <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink/50" aria-label="Policies">
+            {otherLinks.map((link) => (
+              <Link key={link.href} href={link.href} className="transition hover:text-brand">
+                {link.label}
+              </Link>
+            ))}
+            <Link href="/contact" className="transition hover:text-brand">
+              Contact
+            </Link>
+          </nav>
+        </div>
+      </footer>
+    );
+  }
 
   return (
     <footer className="border-t border-black/[0.07] bg-white" aria-labelledby="footer-heading">

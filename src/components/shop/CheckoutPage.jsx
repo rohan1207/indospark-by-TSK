@@ -7,6 +7,8 @@ import { useRouter } from "next/router";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatMoney, useCartWishlist } from "./CartWishlistContext";
 import CheckoutAnchorAssistant from "./CheckoutAnchorAssistant";
+import { loadRazorpayScript } from "@/lib/loadRazorpay";
+import { useAuth } from "@/components/account/AuthContext";
 
 const STEPS = ["Details", "Delivery", "Review"];
 
@@ -21,7 +23,7 @@ const INITIAL = {
   pincode: "",
   notes: "",
   delivery: "standard",
-  payment: "quote",
+  payment: "razorpay",
 };
 
 function Field({ label, children, error }) {
@@ -42,11 +44,32 @@ const inputClass =
 export default function CheckoutPage() {
   const router = useRouter();
   const { cartLines, cartCount, cartSubtotal, clearCart, hydrated } = useCartWishlist();
+  const { user, isAuthenticated } = useAuth();
   const [form, setForm] = useState(INITIAL);
   const [errors, setErrors] = useState({});
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [orderId, setOrderId] = useState(null);
+  const [paymentId, setPaymentId] = useState(null);
+  const [submitError, setSubmitError] = useState("");
+  const [prefilled, setPrefilled] = useState(false);
+
+  useEffect(() => {
+    if (!user || prefilled) return;
+    const def = (user.addresses || []).find((a) => a.isDefault) || user.addresses?.[0];
+    setForm((f) => ({
+      ...f,
+      fullName: def?.fullName || user.name || f.fullName,
+      company: def?.company || user.company || f.company,
+      email: user.email || f.email,
+      phone: def?.phone || user.phone || f.phone,
+      address: def?.address || f.address,
+      city: def?.city || f.city,
+      state: def?.state || f.state,
+      pincode: def?.pincode || f.pincode,
+    }));
+    setPrefilled(true);
+  }, [user, prefilled]);
 
   const shipping = useMemo(() => {
     if (cartSubtotal <= 0) return 0;
@@ -91,12 +114,116 @@ export default function CheckoutPage() {
       setStep(0);
       return;
     }
+    if (!cartLines.length) {
+      setSubmitError("Your cart is empty.");
+      return;
+    }
+
     setSubmitting(true);
-    await new Promise((r) => setTimeout(r, 700));
-    const id = `IS-${Date.now().toString().slice(-8)}`;
-    setOrderId(id);
-    clearCart();
-    setSubmitting(false);
+    setSubmitError("");
+
+    try {
+      const payload = {
+        items: cartLines.map(({ product, qty, options }) => ({
+          productId: product.id,
+          qty,
+          options: options || {},
+        })),
+        customer: {
+          fullName: form.fullName,
+          company: form.company,
+          email: form.email,
+          phone: form.phone,
+          address: form.address,
+          city: form.city,
+          state: form.state,
+          pincode: form.pincode,
+        },
+        delivery: form.delivery,
+        paymentMethod: form.payment,
+        notes: form.notes,
+      };
+
+      const createRes = await fetch("/api/checkout/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const created = await createRes.json();
+      if (!createRes.ok) {
+        throw new Error(created.error || "Could not create order");
+      }
+
+      // Quote / COD — no Razorpay modal
+      if (!created.requiresPayment) {
+        setOrderId(created.orderNumber);
+        clearCart();
+        setSubmitting(false);
+        return;
+      }
+
+      const RazorpayCtor = await loadRazorpayScript();
+      const options = {
+        key: created.keyId,
+        amount: created.amount,
+        currency: created.currency || "INR",
+        name: "IndoSpark / ICFS",
+        description: `Order ${created.orderNumber}`,
+        order_id: created.razorpayOrderId,
+        prefill: {
+          name: created.customer?.name || form.fullName,
+          email: created.customer?.email || form.email,
+          contact: created.customer?.contact || form.phone,
+        },
+        notes: {
+          orderNumber: created.orderNumber,
+        },
+        theme: { color: "#c9342e" },
+        handler: async (response) => {
+          try {
+            const verifyRes = await fetch("/api/checkout/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                ...response,
+                orderNumber: created.orderNumber,
+                customer: created.customer,
+                total: created.total,
+              }),
+            });
+            const verified = await verifyRes.json();
+            if (!verifyRes.ok) {
+              throw new Error(verified.error || "Payment verification failed");
+            }
+            setPaymentId(verified.paymentId || response.razorpay_payment_id);
+            setOrderId(verified.orderNumber || created.orderNumber);
+            clearCart();
+          } catch (err) {
+            setSubmitError(err.message || "Payment received but verification failed. Contact support with your payment id.");
+          } finally {
+            setSubmitting(false);
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setSubmitting(false);
+            setSubmitError("Payment was cancelled. You can try again when ready.");
+          },
+        },
+      };
+
+      const rzp = new RazorpayCtor(options);
+      rzp.on("payment.failed", (response) => {
+        setSubmitting(false);
+        setSubmitError(
+          response?.error?.description || "Payment failed. Please try again."
+        );
+      });
+      rzp.open();
+    } catch (err) {
+      setSubmitError(err.message || "Checkout failed");
+      setSubmitting(false);
+    }
   };
 
   useEffect(() => {
@@ -136,7 +263,7 @@ export default function CheckoutPage() {
               </svg>
             </div>
             <h1 className="mt-5 text-[clamp(1.5rem,3vw,2rem)] font-bold tracking-[-0.03em] text-ink">
-              Order received
+              {paymentId ? "Payment successful" : "Order received"}
             </h1>
             <p className="mt-2 text-[16px] text-ink/55">
               Thanks{form.fullName ? `, ${form.fullName.split(" ")[0]}` : ""}. We&apos;ll confirm
@@ -145,22 +272,31 @@ export default function CheckoutPage() {
             <p className="mt-4 rounded-full bg-[#f3f1ee] px-4 py-2 text-[15px] font-semibold text-ink">
               Order ID · {orderId}
             </p>
+            {paymentId ? (
+              <p className="mt-2 text-[13px] text-ink/45">
+                Razorpay payment · {paymentId}
+              </p>
+            ) : null}
             <p className="mt-4 text-[15px] text-ink/45">
               A confirmation note will go to <span className="font-medium text-ink">{form.email}</span>
-              {form.payment === "quote" ? " with a project quote." : "."}
+              {form.payment === "quote"
+                ? " with a project quote."
+                : form.payment === "cod"
+                  ? " with COD instructions."
+                  : "."}
             </p>
             <div className="mt-8 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
               <Link
-                href="/shop"
+                href="/account?tab=orders"
                 className="cursor-target btn-shine inline-flex h-11 items-center justify-center rounded-full bg-ink px-6 text-[15px] font-semibold text-white transition hover:bg-brand"
               >
-                Continue shopping
+                View in my account
               </Link>
               <Link
-                href="/contact"
+                href="/shop"
                 className="cursor-target inline-flex h-11 items-center justify-center rounded-full border border-black/10 px-6 text-[15px] font-semibold text-ink transition hover:border-brand hover:text-brand"
               >
-                Talk to sales
+                Continue shopping
               </Link>
             </div>
           </motion.div>
@@ -250,6 +386,29 @@ export default function CheckoutPage() {
       <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-8 sm:px-5 lg:grid-cols-12 lg:gap-10 lg:px-6 lg:py-12 xl:px-8">
         {/* Form column */}
         <div className="space-y-6 lg:col-span-7">
+          {!isAuthenticated ? (
+            <div className="rounded-2xl border border-black/[0.06] bg-white px-4 py-3 text-[14px] text-ink/65 ring-1 ring-black/[0.02]">
+              Have an account?{" "}
+              <Link
+                href="/account/login?next=/checkout"
+                className="font-semibold text-brand hover:underline"
+              >
+                Sign in
+              </Link>{" "}
+              to track this order in your account.{" "}
+              <Link href="/account/signup?next=/checkout" className="font-semibold text-brand hover:underline">
+                Create one
+              </Link>
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/80 px-4 py-3 text-[14px] text-emerald-900">
+              Signed in as <span className="font-semibold">{user?.email}</span> — this order will appear in{" "}
+              <Link href="/account?tab=orders" className="font-semibold underline">
+                order history
+              </Link>
+              .
+            </div>
+          )}
           <CheckoutAnchorAssistant compact onAttachQuoteNote={attachQuoteNote} />
 
           <AnimatePresence mode="wait">
@@ -419,19 +578,19 @@ export default function CheckoutPage() {
                     <div className="mt-4 grid gap-2.5">
                       {[
                         {
+                          id: "razorpay",
+                          title: "Pay now (Razorpay)",
+                          text: "UPI, cards, netbanking — secure test/live checkout.",
+                        },
+                        {
                           id: "quote",
                           title: "Request project quote",
-                          text: "Best for bulk / site orders, our team confirms pricing.",
+                          text: "Best for bulk / site orders; our team confirms pricing.",
                         },
                         {
                           id: "cod",
                           title: "Cash on delivery / site",
                           text: "Pay on delivery for eligible pin codes.",
-                        },
-                        {
-                          id: "online",
-                          title: "Pay online later",
-                          text: "We’ll email a payment link after stock confirmation.",
                         },
                       ].map((opt) => (
                         <button
@@ -499,9 +658,9 @@ export default function CheckoutPage() {
                       <span className="font-medium text-ink/70">
                         {form.payment === "cod"
                           ? "COD"
-                          : form.payment === "online"
-                            ? "Online link later"
-                            : "Project quote"}
+                          : form.payment === "quote"
+                            ? "Project quote"
+                            : "Razorpay (pay now)"}
                       </span>
                     </p>
                     {form.notes && (
@@ -510,9 +669,17 @@ export default function CheckoutPage() {
                       </p>
                     )}
                   </div>
+                  {submitError ? (
+                    <p className="rounded-xl border border-brand/20 bg-brand/5 px-4 py-3 text-[14px] font-medium text-brand">
+                      {submitError}
+                    </p>
+                  ) : null}
                   <p className="text-[14px] text-ink/45">
                     By placing this order you agree to be contacted by ICFS for confirmation,
-                    stock, and delivery. This demo checkout does not charge a card.
+                    stock, and delivery.
+                    {form.payment === "razorpay"
+                      ? " You will complete payment securely via Razorpay."
+                      : ""}
                   </p>
                 </div>
               )}
@@ -551,7 +718,13 @@ export default function CheckoutPage() {
                     onClick={placeOrder}
                     className="cursor-target btn-shine inline-flex h-11 items-center rounded-full bg-brand px-6 text-[15px] font-semibold text-white transition hover:bg-brand-deep disabled:opacity-60"
                   >
-                    {submitting ? "Placing order…" : `Place order · ${formatMoney(total)}`}
+                    {submitting
+                      ? form.payment === "razorpay"
+                        ? "Opening Razorpay…"
+                        : "Placing order…"
+                      : form.payment === "razorpay"
+                        ? `Pay · ${formatMoney(total)}`
+                        : `Place order · ${formatMoney(total)}`}
                   </button>
                 )}
               </div>
@@ -564,8 +737,8 @@ export default function CheckoutPage() {
           <div className="sticky top-28 rounded-[1.5rem] bg-white p-5 ring-1 ring-black/[0.06] sm:rounded-[1.75rem] sm:p-6">
             <h2 className="text-[16px] font-bold tracking-[-0.02em] text-ink">Order summary</h2>
             <ul className="mt-4 max-h-[320px] space-y-3 overflow-y-auto pr-1">
-              {cartLines.map(({ product, qty, lineTotal }) => (
-                <li key={product.id} className="flex gap-3">
+              {cartLines.map(({ key, product, qty, lineTotal, optionsLabel, totalPieces }) => (
+                <li key={key} className="flex gap-3">
                   <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-black/[0.06]">
                     <Image
                       src={product.image}
@@ -579,8 +752,12 @@ export default function CheckoutPage() {
                     <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink">
                       {product.name}
                     </p>
+                    {optionsLabel ? (
+                      <p className="mt-0.5 line-clamp-2 text-[12px] text-ink/45">{optionsLabel}</p>
+                    ) : null}
                     <p className="mt-1 text-[14px] text-ink/45">
                       {product.priceLabel} × {qty}
+                      {totalPieces != null ? ` · ${totalPieces} pcs` : ""}
                     </p>
                   </div>
                   <p className="shrink-0 text-[15px] font-bold text-ink">

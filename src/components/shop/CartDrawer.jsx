@@ -76,9 +76,9 @@ export default function CartDrawer() {
                 </div>
               ) : (
                 <ul className="space-y-4">
-                  {cartLines.map(({ product, qty, lineTotal }) => (
+                  {cartLines.map(({ key, product, qty, lineTotal, optionsLabel, totalPieces }) => (
                     <li
-                      key={product.id}
+                      key={key}
                       className="flex gap-3 rounded-2xl border border-black/[0.06] bg-[#fafafa] p-3"
                     >
                       <Link
@@ -102,13 +102,21 @@ export default function CartDrawer() {
                         >
                           {product.name}
                         </Link>
-                        <p className="mt-1 text-[14px] text-ink/45">{product.priceLabel}</p>
+                        {optionsLabel ? (
+                          <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-ink/45">
+                            {optionsLabel}
+                          </p>
+                        ) : null}
+                        <p className="mt-1 text-[14px] text-ink/45">
+                          {product.priceLabel}
+                          {totalPieces != null ? ` · ${totalPieces} pcs` : ""}
+                        </p>
                         <div className="mt-2.5 flex items-center justify-between gap-2">
                           <div className="inline-flex items-center rounded-full border border-black/10 bg-white">
                             <button
                               type="button"
                               aria-label="Decrease quantity"
-                              onClick={() => setQty(product.id, qty - 1)}
+                              onClick={() => setQty(key, qty - 1)}
                               className="cursor-target h-8 w-8 text-[16px] text-ink/60 transition hover:text-brand"
                             >
                               −
@@ -119,7 +127,7 @@ export default function CartDrawer() {
                             <button
                               type="button"
                               aria-label="Increase quantity"
-                              onClick={() => setQty(product.id, qty + 1)}
+                              onClick={() => setQty(key, qty + 1)}
                               className="cursor-target h-8 w-8 text-[16px] text-ink/60 transition hover:text-brand"
                             >
                               +
@@ -129,7 +137,7 @@ export default function CartDrawer() {
                             <p className="text-[15px] font-bold text-ink">{formatMoney(lineTotal)}</p>
                             <button
                               type="button"
-                              onClick={() => removeFromCart(product.id)}
+                              onClick={() => removeFromCart(key)}
                               className="cursor-target mt-0.5 text-[13px] font-semibold text-ink/40 transition hover:text-brand"
                             >
                               Remove
