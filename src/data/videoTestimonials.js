@@ -4,31 +4,31 @@ export const VIDEO_TESTIMONIALS = [
     id: "sanjay-kulkarni",
     name: "Dr. Sanjay Kulkarni",
     role: "Symbiosis Institute of Technology",
-    src: "/videos/DR. SANJAY KULKARNI ( SYMBOSIS INST. OF TECH. ).mp4",
+    src: "/videos/sanjay-kulkarni.mp4",
   },
   {
     id: "appashaheb-bhosale",
     name: "Appashaheb Bhosale",
     role: "B.G. Shirke",
-    src: "/videos/APPASHAHEB BHOSALE ( B.G.SHIRKE).mp4",
+    src: "/videos/appashaheb-bhosale.mp4",
   },
   {
     id: "anil-panwani",
     name: "Anil Panwani",
     role: "RVNL Project",
-    src: "/videos/Copy of ANIL PANWANI (RVNL PROJECT) (2).mp4",
+    src: "/videos/anil-panwani.mp4",
   },
   {
     id: "dhaneshwar-modhafale",
     name: "Dhaneshwar Modhafale",
     role: "Protect Anchoring Solutions",
-    src: "/videos/DHANESHWAR MODHAFALE ( PROTECT ANCHORING SOLUTIONS).mp4",
+    src: "/videos/dhaneshwar-modhafale.mp4",
   },
   {
     id: "dinesh-vajjnam",
     name: "Dinesh Vajjnam",
     role: "RVNL",
-    src: "/videos/DINESH VAJJNAM (RVNL).mp4",
+    src: "/videos/dinesh-vajjnam.mp4",
   },
 ];
 

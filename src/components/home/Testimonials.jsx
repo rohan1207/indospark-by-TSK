@@ -153,49 +153,48 @@ export default function Testimonials() {
       <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-10 sm:px-5 sm:py-12 lg:h-[min(34rem,calc(100svh-7.5rem))] lg:grid-cols-12 lg:items-stretch lg:gap-8 lg:px-6 lg:py-12 xl:px-8">
         <div className="flex min-h-0 flex-col lg:col-span-5 lg:h-full">
           <div className="shrink-0">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-brand">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-brand">
               Testimonials
             </p>
             <h2
               id="testimonials-heading"
-              className="mt-2 max-w-md text-[clamp(1.55rem,2.8vw,2.15rem)] font-bold leading-[1.12] tracking-[-0.03em] text-ink"
+              className="mt-1.5 max-w-[16rem] text-[clamp(1.2rem,2vw,1.55rem)] font-bold leading-[1.15] tracking-[-0.03em] text-ink"
             >
               Trusted By Structural Engineers &amp; Builders
             </h2>
-            <p className="mt-2.5 max-w-sm text-[15px] leading-relaxed text-ink/55">
-              Structural Consultants rely on ICFS Anchor Fasteners.
-            </p>
-
-            <div className="mt-3 flex items-center gap-2 text-[14px] text-ink/65">
-              <span className="tracking-wide text-brand" aria-hidden="true">
-                ★★★★★
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <p className="text-[13px] leading-snug text-ink/55">
+                Structural Consultants rely on ICFS Anchor Fasteners.
+              </p>
+              <span className="inline-flex items-center gap-1.5 text-[13px] text-ink/65">
+                <span className="tracking-wide text-brand" aria-hidden="true">
+                  ★★★★★
+                </span>
+                4.9
               </span>
-              <span>4.9 from project reviews</span>
+              <Link
+                href="/contact"
+                className="cursor-target btn-shine inline-flex h-9 items-center gap-1.5 rounded-full bg-ink px-4 text-[13px] font-semibold text-white transition-colors hover:bg-brand"
+              >
+                Talk to us
+                <span aria-hidden="true">→</span>
+              </Link>
             </div>
-
-            <Link
-              href="/contact"
-              className="cursor-target btn-shine mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-brand"
-            >
-              Talk to us
-              <span aria-hidden="true">→</span>
-            </Link>
           </div>
 
-          <div className="mt-5 flex min-h-0 flex-1 flex-col">
-            <div className="min-h-0 flex-1 overflow-hidden rounded-[1.15rem] bg-ink shadow-[0_18px_40px_-28px_rgba(0,0,0,0.45)] ring-1 ring-black/[0.08] sm:rounded-[1.35rem]">
-              <div className="relative aspect-video w-full lg:aspect-auto lg:h-full lg:min-h-0">
-                <video
-                  className="absolute inset-0 h-full w-full object-cover"
-                  src={encodeURI(FEATURED_VIDEO_TESTIMONIAL.src)}
-                  title={`${FEATURED_VIDEO_TESTIMONIAL.name} testimonial`}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  controls
-                />
-              </div>
+          <div className="mt-3 flex min-h-0 flex-1 flex-col">
+            <div className="relative min-h-[16rem] flex-1 overflow-hidden rounded-[1.15rem] bg-ink shadow-[0_18px_40px_-28px_rgba(0,0,0,0.45)] ring-1 ring-black/[0.08] sm:min-h-[18rem] sm:rounded-[1.35rem] lg:min-h-0">
+              <video
+                className="absolute inset-0 h-full w-full object-cover"
+                src={encodeURI(FEATURED_VIDEO_TESTIMONIAL.src)}
+                title={`${FEATURED_VIDEO_TESTIMONIAL.name} testimonial`}
+                autoPlay
+                muted
+                loop
+                playsInline
+                controls
+                preload="metadata"
+              />
             </div>
             <Link
               href="/testimonials"
