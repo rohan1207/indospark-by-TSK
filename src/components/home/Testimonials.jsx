@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FEATURED_VIDEO_TESTIMONIAL } from "@/data/videoTestimonials";
 
 const TESTIMONIALS = [
   {
@@ -181,17 +182,28 @@ export default function Testimonials() {
             </Link>
           </div>
 
-          <div className="mt-5 flex-1 overflow-hidden rounded-[1.15rem] bg-ink shadow-[0_18px_40px_-28px_rgba(0,0,0,0.45)] ring-1 ring-black/[0.08] sm:rounded-[1.35rem] lg:mt-5 lg:min-h-0">
-            <div className="relative aspect-video w-full lg:aspect-auto lg:h-full lg:min-h-0">
-              <iframe
-                className="absolute inset-0 h-full w-full"
-                src="https://www.youtube.com/embed/OI_HFwyhDUg?si=8RfqFektS7l__GFc&autoplay=1&mute=1&playsinline=1&rel=0&loop=1&playlist=OI_HFwyhDUg"
-                title="YouTube video player"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-              />
+          <div className="mt-5 flex min-h-0 flex-1 flex-col">
+            <div className="min-h-0 flex-1 overflow-hidden rounded-[1.15rem] bg-ink shadow-[0_18px_40px_-28px_rgba(0,0,0,0.45)] ring-1 ring-black/[0.08] sm:rounded-[1.35rem]">
+              <div className="relative aspect-video w-full lg:aspect-auto lg:h-full lg:min-h-0">
+                <video
+                  className="absolute inset-0 h-full w-full object-cover"
+                  src={encodeURI(FEATURED_VIDEO_TESTIMONIAL.src)}
+                  title={`${FEATURED_VIDEO_TESTIMONIAL.name} testimonial`}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  controls
+                />
+              </div>
             </div>
+            <Link
+              href="/testimonials"
+              className="cursor-target btn-shine mt-3 inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-black/10 bg-white px-5 py-2.5 text-[14px] font-semibold text-ink transition hover:border-brand hover:text-brand"
+            >
+              View all visuals
+              <span aria-hidden="true">→</span>
+            </Link>
           </div>
         </div>
 
