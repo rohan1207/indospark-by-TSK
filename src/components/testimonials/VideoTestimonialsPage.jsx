@@ -1,11 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { VIDEO_TESTIMONIALS } from "@/data/videoTestimonials";
-
-function videoSrc(src) {
-  return encodeURI(src);
-}
 
 export default function VideoTestimonialsPage() {
   const [active, setActive] = useState(null);
@@ -46,12 +43,12 @@ export default function VideoTestimonialsPage() {
               className="cursor-target group overflow-hidden rounded-[1.25rem] bg-[#f7f7f7] text-left ring-1 ring-black/[0.06] transition hover:-translate-y-0.5 hover:ring-brand/30"
             >
               <div className="relative aspect-video bg-ink">
-                <video
-                  src={videoSrc(item.src)}
-                  muted
-                  playsInline
-                  preload="metadata"
-                  className="h-full w-full object-cover"
+                <Image
+                  src={item.poster}
+                  alt=""
+                  fill
+                  sizes="(max-width: 1024px) 50vw, 33vw"
+                  className="object-cover"
                 />
                 <span className="absolute inset-0 bg-ink/25 transition group-hover:bg-ink/10" />
                 <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink shadow-lg transition group-hover:scale-105">
@@ -92,10 +89,12 @@ export default function VideoTestimonialsPage() {
             <div className="overflow-hidden rounded-[1.15rem] bg-black shadow-[0_24px_60px_-24px_rgba(0,0,0,0.7)] sm:rounded-[1.35rem]">
               <video
                 key={active.id}
-                src={videoSrc(active.src)}
+                src={active.src}
+                poster={active.poster}
                 controls
                 autoPlay
                 playsInline
+                preload="auto"
                 className="aspect-video w-full bg-black"
               />
             </div>

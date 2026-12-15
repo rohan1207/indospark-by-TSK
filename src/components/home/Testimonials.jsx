@@ -186,14 +186,15 @@ export default function Testimonials() {
             <div className="relative min-h-[16rem] flex-1 overflow-hidden rounded-[1.15rem] bg-ink shadow-[0_18px_40px_-28px_rgba(0,0,0,0.45)] ring-1 ring-black/[0.08] sm:min-h-[18rem] sm:rounded-[1.35rem] lg:min-h-0">
               <video
                 className="absolute inset-0 h-full w-full object-cover"
-                src={encodeURI(FEATURED_VIDEO_TESTIMONIAL.src)}
+                src={FEATURED_VIDEO_TESTIMONIAL.src}
+                poster={FEATURED_VIDEO_TESTIMONIAL.poster}
                 title={`${FEATURED_VIDEO_TESTIMONIAL.name} testimonial`}
                 autoPlay
                 muted
                 loop
                 playsInline
                 controls
-                preload="metadata"
+                preload="auto"
               />
             </div>
             <Link
